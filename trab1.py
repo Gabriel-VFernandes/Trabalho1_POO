@@ -1,11 +1,22 @@
-##PARTE A##
-#ler arquivo no formato .ppm
+import sys
+import math
+import copy
 
-#converter a imagem recebida em imagem de níveis de cinza no formato .pgm
-#xyz.ppm  ->  xyz_gray.pgm
+def convert_gray(ppm_file, pgm_file): 
+    #Leitura do arquivo PPM 
 
-##############################################################
-##PARTE B##
-#converter a imagem em nível de cinza para uma imagem binária no formato .pbm 
-#usando algoritmo de Floyd-Steinberg 
-#xyz.ppm  ->  xyz_bin.pgm
+        
+    #Conversão para níveis de Cinza (xyz.ppm -> xyz_gray.pgm)
+
+
+    #Escrita do Arquivo PGM
+
+
+###########################################################
+def convert_bin(pgm_file, pbm_file): 
+    #Conversão para Imagem Binária (PBM) (xyz.ppm -> xyz_bin.pgm)
+    #algoritmo de Floyd-Steinberg 
+
+    #Escrita do Arquivo PBM
+
+    #Receber o nome do arquivo de entrada (sys.argv)
