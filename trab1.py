@@ -2,21 +2,33 @@ import sys
 import math
 import copy
 
+# Receber o nome do arquivo de entrada (enunciado)
+original_image_file = sys.argv[1]
+
 def convert_gray(ppm_file, pgm_file): 
-    #Leitura do arquivo PPM 
+    # Leitura do arquivo PPM 
 
         
-    #Conversão para níveis de Cinza (xyz.ppm -> xyz_gray.pgm)
+    # Conversão para níveis de Cinza (xyz.ppm -> xyz_gray.pgm)
 
 
-    #Escrita do Arquivo PGM
+    # Escrita do Arquivo de saída PGM
 
 
 ###########################################################
 def convert_bin(pgm_file, pbm_file): 
-    #Conversão para Imagem Binária (PBM) (xyz.ppm -> xyz_bin.pgm)
+    # Ler a imagem em tons de cinza (PGM)
+
+    # Conversão para Imagem Binária (PBM) (xyz.ppm -> xyz_bin.pgm)
     #algoritmo de Floyd-Steinberg 
 
-    #Escrita do Arquivo PBM
+    # Gerar o nome de saída no formato xyz_bin.pbm
 
-    #Receber o nome do arquivo de entrada (sys.argv)
+    # Escrita do Arquivo de saída PBM
+
+###########################################################
+if __name__ == "__main__":
+    # Chamar convert_gray
+    # Chamar convert_bin
+    # Ver exceções
+    # Ver erros
