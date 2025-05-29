@@ -2,9 +2,6 @@ import sys
 import math
 import copy
 
-# Receber o nome do arquivo de entrada (enunciado)
-original_image_file = sys.argv[1]
-
 def convert_gray(ppm_file, pgm_file): 
     # Leitura do arquivo PPM 
 
@@ -17,9 +14,9 @@ def convert_gray(ppm_file, pgm_file):
 
 ###########################################################
 def convert_bin(pgm_file, pbm_file): 
-    # Ler a imagem em tons de cinza (PGM)
+    # Abrir o arquivo .pgm para leitura e o .pbm para escrita:
     with open(pgm_file, 'r') as infile, open(pbm_file, 'w') as outfile:
-        # Coleta de dados do arquivo .pgm
+        # Coleta de dados do arquivo .pgm:
         num_magico = infile.readline().strip()
         if num_magico != 'P2':
             raise ValueError("Arquivo não está no formato .pgm!")
@@ -62,12 +59,20 @@ def convert_bin(pgm_file, pbm_file):
         # Gerar o nome de saída no formato xyz_bin.pbm
 
         # Escrita do Arquivo de saída PBM
-
-
+        outfile.write("P1\n")
+        outfile.write(f"{largura} {altura}\n")
+        ##...escrever matriz
 
 ###########################################################
 if __name__ == "__main__":
-    # Chamar convert_gray
-    # Chamar convert_bin
-    # Ver exceções
-    # Ver erros
+    # Receber o nome do arquivo de entrada:
+    original_image_file = sys.argv[1]
+    
+    # Gerando nome dos arquivos:
+    base_name = 
+    gray_file = f"{base_name}_gray.pgm"
+    bin_file = f"{base_name}_bin.pbm"
+
+    # Chamada das conversões:
+    convert_gray(original_file, gray_file)
+    convert_bin(gray_file, bin_file)
