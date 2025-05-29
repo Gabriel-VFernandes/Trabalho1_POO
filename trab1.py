@@ -19,29 +19,37 @@ def convert_gray(ppm_file, pgm_file):
 def convert_bin(pgm_file, pbm_file): 
     # Ler a imagem em tons de cinza (PGM)
     with open(pgm_file, 'r') as infile, open(pbm_file, 'w') as outfile:
-        #coleta de dados da imagem anterior (pgm)
-        largura = 
-        altura = 
+        # Coleta de dados do arquivo .pgm
+        num_magico = infile.readline().strip()
+        if num_magico != 'P2':
+            raise ValueError("Arquivo não está no formato .pgm!")
+        
+        line = infile.readline().strip()
+        while line.startswith('#'): # para ignorar comentários:
+            line = infile.readline().strip()
+        
+        largura, altura = map(int, line.split())
+        max_value = int(infile.readline().strip())
+        
+        # Montar a matriz gray (imagem em tons de cinza)
+
 
         
-        # Conversão para Imagem Binária (PBM) (xyz.ppm -> xyz_bin.pbm)
-        #algoritmo de Floyd-Steinberg (dithering)
-        #percorre a imagem da cima para baixo, da esquerda para a direita
         bin_level = [[0 for j in range(largura)] for i in range(altura)]
+        
+        # Algoritmo de Floyd-Steinberg (dithering):
+        for  i in range(altura): 
+            for j in range(largura): 
+                old_pixel = gray[i][j] 
 
-        for  i in range(altura): #percorre linhas
-            for j in range(largura): #percorre colunas 
-                old_pixel = gray[i][j] # valor atual do pixel
-
-                #limiarização antes do erro
+                # Limiarização antes do cálculo do erro:
                 valor_limiarizado = 1 - min(1, max(0, int(round(gray[i][j] / max_value))))
-                
                 bin_level[i][j] = valor_limiarizado
 
-                #erro do pixel atual
+                # Erro do pixel atual:
                 thr_error = old_pixel - (1 - bin_level[i][j]) * max_value 
                 
-                #distribuição dos erros para pixels vizinhos
+                # Distribuição dos erros:
                 if j < largura - 1:
                     gray[i][j+1] += (7/16) * thr_error
                 if i < altura - 1 and j > 0:
@@ -54,8 +62,8 @@ def convert_bin(pgm_file, pbm_file):
         # Gerar o nome de saída no formato xyz_bin.pbm
 
         # Escrita do Arquivo de saída PBM
-        print(pbm_file, file=outfile)
-        num_magico_bin = P1
+
+
 
 ###########################################################
 if __name__ == "__main__":
