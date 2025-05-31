@@ -2,15 +2,44 @@ import sys
 import math
 import copy
 
-def convert_gray(ppm_file, pgm_file): 
-    # Leitura do arquivo PPM 
-
+def convert_to_grayscale(ppm_file):
+    #ler arquivo PPM
+    with open(ppm_file, 'r') as infile:
+        lines = [line.strip() for line in f if not line.startswith('#')]
+    
+        #processar cabeçalho
+        magic_number = lines[0]
+        if magic_number != 'P3':
+            raise ValueError("Arquivo não está no formato .ppm (P3)!")
         
-    # Conversão para níveis de Cinza (xyz.ppm -> xyz_gray.pgm)
-
-
-    # Escrita do Arquivo de saída PGM
-
+        largura, altura= map(int, lines[1].split())
+        max_value = int(lines[2])
+        
+        #ler dados dos pixels
+        pixel_data = []
+        for line in lines[3:]:
+            pixel_data.extend(map(int, line.split()))
+        
+        #converter para tons de cinza
+        gray_values = []
+        for i in range(0, len(pixel_data), 3):
+            red, green, blue = pixel_data[i], pixel_data[i+1], pixel_data[i+2]
+            gray = int(round(0.2126 * red + 0.7152 * green + 0.0722 * blue))
+            gray = max(0, min(max_value, gray))  #garantir que está no intervalo
+            gray_values.append(gray)
+        
+        #gerar nome do arquivo de saída
+        output_filename = ppm_file.replace('.ppm_file', 'pgm_file')
+        
+    #escrever arquivo PGM
+    with open(output_filename, 'w') as f:
+        infile.write(f"P2\n{largura} {altura}\n{max_value}\n")
+        #escrever valores de cinza 
+        for i in range(0, len(gray_values), nx):
+            line = ' '.join(map(str, gray_values[i:i+nx]))
+            infile.write(f"{line}\n")
+    
+    return output_filename
 
 ###########################################################
 def convert_bin(pgm_file, pbm_file): 
