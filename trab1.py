@@ -5,7 +5,7 @@ def convert_to_grayscale(ppm_file, pgm_file):
     with open(ppm_file, 'r') as infile:
         lines = [line.strip() for line in infile if not line.startswith('#')]
     
-        # Coleta de dados do arquivo .ppm:
+        # Coleta de dados do arquivo .ppm
         magic_number = lines[0]
         if magic_number != 'P3':
             raise ValueError("Arquivo não está no formato .ppm (P3)!")
@@ -38,7 +38,7 @@ def convert_to_grayscale(ppm_file, pgm_file):
 def convert_to_bin(pgm_file, pbm_file):
     # Leitura do arquivo PGM
     with open(pgm_file, 'r') as infile:
-        # Coleta de dados do arquivo .pgm:
+        # Coleta de dados do arquivo .pgm
         lines = [line.strip() for line in infile if not line.startswith('#')]
 
         magic_number = lines[0]
@@ -71,13 +71,13 @@ def convert_to_bin(pgm_file, pbm_file):
             for j in range(largura): 
                 old_pixel = gray[i][j] 
 
-                # Limiarização antes do cálculo do erro:
+                # Limiarização antes do cálculo do erro
                 valor_limiarizado = 1 - min(1, max(0, int(round(gray[i][j] / max_value))))
                 bin_level[i][j] = valor_limiarizado
 
                 thr_error = old_pixel - (1 - bin_level[i][j]) * max_value 
                 
-                # Distribuição dos erros:
+                # Distribuição dos erros
                 if j < largura - 1:
                     gray[i][j+1] += (7/16) * thr_error
                 if i < altura - 1 and j > 0:
