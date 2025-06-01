@@ -1,13 +1,11 @@
 import sys
-import math
-import copy
 
-def convert_to_grayscale(ppm_file):
-    #ler arquivo PPM
+def convert_to_grayscale(ppm_file, pgm_file):
+    # Leitura do arquivo PPM
     with open(ppm_file, 'r') as infile:
-        lines = [line.strip() for line in f if not line.startswith('#')]
+        lines = [line.strip() for line in infile if not line.startswith('#')]
     
-        #processar cabeçalho
+        # Coleta de dados do arquivo .ppm:
         magic_number = lines[0]
         if magic_number != 'P3':
             raise ValueError("Arquivo não está no formato .ppm (P3)!")
@@ -15,69 +13,60 @@ def convert_to_grayscale(ppm_file):
         largura, altura= map(int, lines[1].split())
         max_value = int(lines[2])
         
-        #ler dados dos pixels
+        # Leitura dos dados dos pixels do arquivo .ppm
         pixel_data = []
         for line in lines[3:]:
             pixel_data.extend(map(int, line.split()))
         
-        #converter para tons de cinza
+        # Conversão para tons de cinza
         gray_values = []
         for i in range(0, len(pixel_data), 3):
             red, green, blue = pixel_data[i], pixel_data[i+1], pixel_data[i+2]
             gray = int(round(0.2126 * red + 0.7152 * green + 0.0722 * blue))
             gray = max(0, min(max_value, gray))  #garantir que está no intervalo
             gray_values.append(gray)
-        
-        #gerar nome do arquivo de saída
-        output_filename = ppm_file.replace('.ppm_file', 'pgm_file')
-        
-    #escrever arquivo PGM
-    with open(output_filename, 'w') as f:
-        infile.write(f"P2\n{largura} {altura}\n{max_value}\n")
-        #escrever valores de cinza 
-        for i in range(0, len(gray_values), nx):
-            line = ' '.join(map(str, gray_values[i:i+nx]))
-            infile.write(f"{line}\n")
-    
-    return output_filename
+           
+        # Escrita do arquivo PGM
+        with open(pgm_file, 'w') as outfile:
+            outfile.write(f"P2\n{largura} {altura}\n{max_value}\n")
+            for i in range(0, len(gray_values), largura):
+                line = ' '.join(map(str, gray_values[i:i+largura]))
+                outfile.write(f"{line}\n")
+
 
 ###########################################################
-def convert_bin(pgm_file, pbm_file): 
-    # Abrir o arquivo .pgm para leitura e o .pbm para escrita:
-    with open(pgm_file, 'r') as infile, open(pbm_file, 'w') as outfile:
+def convert_to_bin(pgm_file, pbm_file):
+    # Leitura do arquivo PGM
+    with open(pgm_file, 'r') as infile:
         # Coleta de dados do arquivo .pgm:
-        num_magico = infile.readline().strip()
-        if num_magico != 'P2':
-            raise ValueError("Arquivo não está no formato .pgm (P2)!")
-        
-        line = infile.readline().strip()
-        while line.startswith('#'): # para ignorar comentários:
-            line = infile.readline().strip()
-        
-        largura, altura = map(int, line.split())
-        max_value = int(infile.readline().strip())
-        
-        # Ler todos os valores de pixels do arquivo .pgm 
-        matriz_pgm = []
-        for linha_pgm in infile:
-                for valor in linha_pgm.strip().split():
-                    matriz_pgm.append(int(valor))
+        lines = [line.strip() for line in infile if not line.startswith('#')]
 
-        # Montar a matriz gray (imagem em tons de cinza)
+        magic_number = lines[0]
+        if magic_number != 'P2':
+            raise ValueError("Arquivo não está no formato .pgm (P2)!")
+                
+        largura, altura = map(int, lines[1].split())
+        max_value = int(lines[2])
+        
+        # Leitura dos dados dos pixels do arquivo .pgm 
+        matriz_pgm = []
+        for line in lines[3:]:
+            matriz_pgm.extend(map(int, line.split()))
+
+        # Construção da matriz gray 
         gray = []
         idx_gray = 0
         for i in range(altura):
-            linha_nova = []
+            new_line = []
             for j in range(largura):
-                linha_nova.append(matriz_pgm[idx_gray])
+                new_line.append(matriz_pgm[idx_gray])
                 idx_gray += 1
-            gray.append(linha_nova)
+            gray.append(new_line)
 
-
-        # Inicializar matriz binária (criação matriz nula)
+        # Inicialização da matriz binária
         bin_level = [[0 for j in range(largura)] for i in range(altura)]
         
-        # Algoritmo de Floyd-Steinberg (dithering):
+        # Algoritmo de Floyd-Steinberg (dithering)
         for  i in range(altura): 
             for j in range(largura): 
                 old_pixel = gray[i][j] 
@@ -99,27 +88,24 @@ def convert_bin(pgm_file, pbm_file):
                     gray[i+1][j+1] += (1/16) * thr_error
                 
         # Escrita do Arquivo de saída .pbm
-        outfile.write("P1\n")
-        outfile.write(f"{largura} {altura}\n")
-        for i in range(altura):
-            linha_pbm = ' '.join(str(bin_level[i][j]) for j in range(largura))
-            outfile.write(linha_pbm + '\n')
+        with open(pbm_file, 'w') as outfile:
+            outfile.write(f"P1\n{largura} {altura}\n")
+            for i in range(altura):
+                line = ' '.join(str(bin_level[i][j]) for j in range(largura))
+                outfile.write(line + '\n')
 
 
 ###########################################################
 if __name__ == "__main__":
     try:
-        # Receber o nome do arquivo de entrada:
         original_image_file = sys.argv[1]
         
-        # Gerando nome dos arquivos de saída:
-        base_name = original_image_file.rsplit('.', 1)
-        gray_file = f"{base_name[0]}_gray.pgm"
-        bin_file = f"{base_name[0]}_bin.pbm"
+        base_name = original_image_file.rsplit('.', 1)[0]
+        gray_file = f"{base_name}_gray.pgm"
+        bin_file = f"{base_name}_bin.pbm"
 
-        # Chamada das conversões:
-        convert_gray(original_image_file, gray_file)
-        convert_bin(gray_file, bin_file)
+        convert_to_grayscale(original_image_file, gray_file)
+        convert_to_bin(gray_file, bin_file)
 
         print("Conversão concluída!")
 
