@@ -34,7 +34,6 @@ def convert_to_grayscale(ppm_file, pgm_file):
                 outfile.write(f"{line}\n")
 
 
-###########################################################
 def convert_to_bin(pgm_file, pbm_file):
     # Leitura do arquivo PGM
     with open(pgm_file, 'r') as infile:
@@ -94,8 +93,6 @@ def convert_to_bin(pgm_file, pbm_file):
                 line = ' '.join(str(bin_level[i][j]) for j in range(largura))
                 outfile.write(line + '\n')
 
-
-###########################################################
 if __name__ == "__main__":
     try:
         original_image_file = sys.argv[1]
