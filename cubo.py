@@ -54,7 +54,7 @@ def main():
                 break
 
             parts = entry.strip().split()
-            if len(entry) != 4:
+            if len(parts) != 4:
                 raise ValueError("Formato inválido!")
             
             x = float(parts[0])
