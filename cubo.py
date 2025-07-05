@@ -1,4 +1,4 @@
-from quaternions import Quaternion 
+from quaternions import Quaternion
 import math
 
 class Cubo:
@@ -8,11 +8,25 @@ class Cubo:
             (1, 1, 1), (1, 1, -1), (1, -1, 1), (-1, 1, 1),
         (1, -1, -1), (-1, 1, -1), (-1, -1, 1), (-1, -1, -1)
         ]
+        # Verifica se todos os vértices são válidos
+        for v in self.vertices:
+            if len(v) != 3 or not all(isinstance(coord, (int, float)) for coord in v):
+                raise ValueError("Cada vértice deve ser uma tupla de 3 números (int ou float).")
 
 
     def rotation(self, axle, degrees): 
         """Aplica rotação usando quaternions."""
+        if len(axle) != 3:
+            raise ValueError("O eixo deve ser uma sequência de 3 elementos (x, y, z).")
+        if not all(isinstance(v, (int, float)) for v in axle):
+            raise TypeError("Os componentes do eixo devem ser números (int ou float).")
+
         angle_rad = math.radians(degrees) 
+        
+        # Verifica se o eixo é um vetor nulo
+        norma = math.sqrt(axle[0]**2 + axle[1]**2 + axle[2]**2)
+        if norma == 0:
+            raise ValueError("O eixo de rotação não pode ser um vetor nulo!")
         
         #Normaliza o vetor 
         norma = math.sqrt(axle[0] ** 2 + axle[1] ** 2 + axle[2] ** 2)
