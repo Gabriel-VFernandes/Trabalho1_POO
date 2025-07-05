@@ -1,35 +1,28 @@
 import math
 
 class Quaternion:
-    def __init__(self, x, y, z, w):
-        for valor in (x, y, z, w):
-            if not isinstance(valor, (int, float)):
-                raise TypeError("Os componentes devem ser int ou float!")
+    def __init__(self, *args):
+        if len(args) == 0:
+            x, y, z, w = 0, 0, 0, 0
+        elif len(args) == 1:
+            arg = args[0]
+            if isinstance(arg, (int, float)):
+                x, y, z, w = arg, 0, 0, 0
+            elif isinstance(arg, complex):
+                x, y, z, w = arg.real, arg.imag, 0, 0
+            else:
+                raise TypeError("O argumento deve ser int, float ou complexo.")
+        elif 2 <= len(args) <= 4:
+            for v in args:
+                if not isinstance(v, (int, float)):
+                    raise TypeError("Componentes devem ser int ou float.")
+            x, y, z, w = list(args) + [0] * (4 - len(args))
+        else:
+            raise TypeError("Máximo de 4 argumentos permitidos.")
         self._x = x
         self._y = y
         self._z = z
         self._w = w
-
-    @classmethod
-    def from_number(cls, valor):
-        """Cria um quaternion a partir de um número int, float ou complexo."""
-        if isinstance(valor, (int, float)):
-            return cls(valor, 0, 0, 0)
-        elif isinstance(valor, complex):
-            return cls(valor.real, valor.imag, 0, 0)
-        else:
-            raise TypeError("O argumento deve ser int, float ou complexo!")
-
-    @classmethod
-    def from_components(cls, *args):
-        """Cria um quaternion a partir de até 4 componentes, preenchendo com zeros se faltar."""
-        if len(args) > 4:
-            raise TypeError("Máximo de 4 argumentos permitidos!")
-        val_completo = list(args) + [0] * (4 - len(args))
-        for componente in val_completo:
-            if not isinstance(componente, (int, float)):
-                raise TypeError("Componentes devem ser int ou float!")
-        return cls(*val_completo)
 
     def get_components(self):
         """Retorna os componentes individuais do quaternion como uma tupla."""
@@ -44,16 +37,10 @@ class Quaternion:
         return math.sqrt(self._x**2 + self._y**2 + self._z**2 + self._w**2)
 
     def __str__(self):
-        """Representação em string no formato (x + yi + zj + wk)."""
-        parts = []
-        for val, name in zip([self._x, self._y, self._z, self._w], ['', 'i', 'j', 'k']):
-            if val == 0 and name:
-                continue
-            if not parts:
-                parts.append(f"{val}{name}")
-            else:
-                parts.append(f"{'+' if val >= 0 else ''}{val}{name}")
-        return f"({''.join(parts)})"
+        """Representação em string no formato (x + yi + zj + wk), sempre mostrando todos os termos."""
+        return f"({self._x} {'+' if self._y >= 0 else '-'} {abs(self._y)}i " \
+            f"{'+' if self._z >= 0 else '-'} {abs(self._z)}j " \
+            f"{'+' if self._w >= 0 else '-'} {abs(self._w)}k)"
 
     def __add__(self, other):
         if isinstance(other, Quaternion):
@@ -104,7 +91,13 @@ class Quaternion:
             return NotImplemented    
     
     def __rmul__(self, other):
-        return self.__mul__(other)
+        if isinstance(other, (int, float)):
+            return Quaternion(other, 0, 0, 0) * self
+        elif isinstance(other, complex):
+            return Quaternion(other.real, other.imag, 0, 0) * self
+        else:
+            return NotImplemented
+
 
     def inverse(self):
         """Retorna o inverso do quaternion."""
@@ -146,3 +139,9 @@ class Quaternion:
 
     def __ne__(self, other):
         return not self.__eq__(other)
+    
+    def __neg__(self):
+        return Quaternion(-self._x, -self._y, -self._z, -self._w)
+
+    def __pos__(self):
+        return Quaternion(self._x, self._y, self._z, self._w)
